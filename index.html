@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusDrop - Local Campus File Sharing | No Internet. No App.</title>
+  <meta name="description" content="Share files, photos, documents, and videos locally across your college campus over Wi-Fi or mobile hotspot. No internet, no uploads, no app installation required.">
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- CampusDrop Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <!-- Brand Logo -->
+      <a href="#" class="brand nav-link active" data-tab="home" id="brand-logo-link">
+        <div class="brand-icon-wrap">
+          <i data-lucide="radio"></i>
+        </div>
+        <div class="brand-details">
+          <div class="brand-name">Campus<span>Drop</span></div>
+          <div class="brand-tagline">Share locally. No internet. No app.</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="nav-menu" id="nav-menu" aria-label="Main Navigation">
+        <a href="#home" class="nav-link active" data-tab="home" id="nav-tab-home">
+          <i data-lucide="home"></i>
+          <span>Home</span>
+        </a>
+        <a href="#send" class="nav-link" data-tab="send" id="nav-tab-send">
+          <i data-lucide="upload"></i>
+          <span>Send Files</span>
+        </a>
+        <a href="#receive" class="nav-link" data-tab="receive" id="nav-tab-receive">
+          <i data-lucide="download"></i>
+          <span>Receive</span>
+        </a>
+        <a href="#devices" class="nav-link" data-tab="devices" id="nav-tab-devices">
+          <i data-lucide="wifi"></i>
+          <span>Devices</span>
+        </a>
+        <a href="#history" class="nav-link" data-tab="history" id="nav-tab-history">
+          <i data-lucide="history"></i>
+          <span>History</span>
+        </a>
+        <a href="#settings" class="nav-link" data-tab="settings" id="nav-tab-settings">
+          <i data-lucide="settings"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <!-- Right Header Actions -->
+      <div class="header-actions">
+        <!-- Local Connection Status Badge -->
+        <div class="network-pill" title="Local Wi-Fi Network Active (No Internet Required)">
+          <span class="status-dot"></span>
+          <span class="network-pill-text">Connected: <strong id="nav-network-name">Campus Wi-Fi</strong></span>
+        </div>
+
+        <!-- Local Device Avatar Pill -->
+        <div class="user-avatar-pill" title="Your Local Device Identity">
+          <div class="avatar-badge">💻</div>
+          <span id="nav-device-name">Umesh's Laptop</span>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button class="btn-icon" id="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+          <i data-lucide="sun"></i>
+        </button>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button class="btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Open Mobile Menu">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- ===================================================================
+           VIEW 1: HOME / DASHBOARD
+           =================================================================== -->
+      <section class="view-section active" id="view-home">
+        
+        <!-- Hero Section -->
+        <div class="hero">
+          <div class="hero-content">
+            <div class="hero-badge">
+              <i data-lucide="zap"></i>
+              <span>Local P2P Network Active</span>
+            </div>
+
+            <h1 class="hero-title">Share files instantly across your campus.</h1>
+
+            <div class="hero-tagline-highlight">
+              No Internet. No App. Just Connect &amp; Share.
+            </div>
+
+            <p class="hero-subtitle">
+              Connect to the same Wi-Fi or hotspot and transfer files directly between devices — no internet, no uploads, no app installation.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="hero-send-btn">
+                <i data-lucide="upload"></i> Send Files
+              </button>
+              <button class="btn btn-secondary" id="hero-receive-btn">
+                <i data-lucide="download"></i> Receive Files
+              </button>
+              <button class="btn btn-secondary" id="qr-connect-btn">
+                <i data-lucide="qr-code"></i> Connect QR
+              </button>
+            </div>
+          </div>
+
+          <!-- Direct Peer-to-Peer Mesh Visualizer Graphic -->
+          <div class="mesh-visualizer-card">
+            <div class="mesh-header">
+              <div class="mesh-title">
+                <i data-lucide="network"></i> Local Mesh Network
+              </div>
+              <span class="device-badge-online">
+                <span class="dot"></span> Direct P2P
+              </span>
+            </div>
+
+            <div class="mesh-nodes-stage">
+              <!-- Central Hub -->
+              <div class="mesh-center-hub" title="Local Subnet Router / Hotspot">
+                <i data-lucide="wifi"></i>
+              </div>
+
+              <!-- Animated Wave Rings -->
+              <div class="mesh-wave-ring r1"></div>
+              <div class="mesh-wave-ring r2"></div>
+
+              <!-- Node 1: Laptop (This Device) -->
+              <div class="mesh-node mesh-node-1" title="Your Laptop (192.168.1.5)">
+                <div class="mesh-node-icon">💻</div>
+                <div class="mesh-node-label">Umesh (You)</div>
+              </div>
+
+              <!-- Node 2: Rahul's Phone -->
+              <div class="mesh-node mesh-node-2" title="Rahul's Phone (192.168.1.8)">
+                <div class="mesh-node-icon">📱</div>
+                <div class="mesh-node-label">Rahul's Phone</div>
+              </div>
+
+              <!-- Node 3: Library PC -->
+              <div class="mesh-node mesh-node-3" title="Library Computer (192.168.1.12)">
+                <div class="mesh-node-icon">🖥️</div>
+                <div class="mesh-node-label">Library PC-4</div>
+              </div>
+            </div>
+
+            <div class="mesh-status-footer">
+              <div class="mesh-status-item">
+                <i data-lucide="check-circle-2" style="color: var(--accent-emerald); width: 15px; height: 15px;"></i>
+                <span>Subnet: <strong class="mono">192.168.1.0/24</strong></span>
+              </div>
+              <div class="mesh-status-item">
+                <i data-lucide="activity" style="color: var(--accent-cyan); width: 15px; height: 15px;"></i>
+                <span>Local Speed: <strong>~120 Mbps</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Grid (3 Interactive Cards) -->
+        <div class="section-heading-wrap">
+          <div>
+            <h2 class="section-title">Quick Actions</h2>
+            <p class="section-subtitle">Send, receive or pair devices on your local campus network</p>
+          </div>
+        </div>
+
+        <div class="quick-actions-grid">
+          <!-- Card 1: Send Files -->
+          <div class="action-card" id="qa-send-card">
+            <div class="action-icon-wrap send">
+              <i data-lucide="upload-cloud"></i>
+            </div>
+            <h3 class="action-card-title">Send Files</h3>
+            <p class="action-card-desc">Select documents, lab assignments, videos, or archives and send directly to any nearby device.</p>
+            <div class="action-card-btn">
+              <span>Choose Files</span>
+              <i data-lucide="arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card 2: Receive Files -->
+          <div class="action-card" id="qa-receive-card">
+            <div class="action-icon-wrap receive">
+              <i data-lucide="download-cloud"></i>
+            </div>
+            <h3 class="action-card-title">Receive Files</h3>
+            <p class="action-card-desc">Make your device discoverable to classmates and receive files directly with one click.</p>
+            <div class="action-card-btn">
+              <span>Open Receiver</span>
+              <i data-lucide="arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card 3: Connect Device -->
+          <div class="action-card" id="qa-connect-card">
+            <div class="action-icon-wrap connect">
+              <i data-lucide="smartphone"></i>
+            </div>
+            <h3 class="action-card-title">Connect Device</h3>
+            <p class="action-card-desc">Scan a fast QR code or copy your local IP address to pair any phone, laptop, or tablet instantly.</p>
+            <div class="action-card-btn">
+              <span>Connect (QR Code)</span>
+              <i data-lucide="arrow-right"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Activity Statistics Cards -->
+        <div class="section-heading-wrap">
+          <div>
+            <h2 class="section-title">Today's Activity</h2>
+            <p class="section-subtitle">Summary of local Wi-Fi transfers across your campus</p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon-wrap"><i data-lucide="arrow-up-right"></i></div>
+            <div>
+              <div class="stat-value" id="stat-sent">12</div>
+              <div class="stat-label">Files Sent</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap"><i data-lucide="arrow-down-left"></i></div>
+            <div>
+              <div class="stat-value" id="stat-received">8</div>
+              <div class="stat-label">Files Received</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap"><i data-lucide="hard-drive"></i></div>
+            <div>
+              <div class="stat-value" id="stat-data">1.4 GB</div>
+              <div class="stat-label">Data Transferred</div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon-wrap"><i data-lucide="laptop"></i></div>
+            <div>
+              <div class="stat-value" id="stat-devices">4</div>
+              <div class="stat-label">Active Devices</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected Devices Preview -->
+        <div class="section-heading-wrap">
+          <div>
+            <h2 class="section-title">Devices on this network</h2>
+            <p class="section-subtitle">Peers currently discovered on subnet 192.168.1.0/24</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="refresh-devices-btn">
+              <i data-lucide="refresh-cw"></i> Refresh Devices
+            </button>
+            <button class="btn btn-secondary btn-sm" id="toggle-empty-devices-btn" title="Toggle Empty State for testing">
+              <i data-lucide="toggle-left"></i> Toggle Empty State
+            </button>
+          </div>
+        </div>
+
+        <div class="devices-grid" id="devices-grid">
+          <!-- Dynamic Device Cards rendered via JS -->
+        </div>
+
+      </section>
+
+      <!-- ===================================================================
+           VIEW 2: SEND FILES / TRANSFER STAGING
+           =================================================================== -->
+      <section class="view-section" id="view-send">
+        <div class="transfer-container">
+          
+          <div class="section-heading-wrap" style="text-align: center; justify-content: center; margin-bottom: 2rem;">
+            <div>
+              <h2 class="section-title">Send Files Locally</h2>
+              <p class="section-subtitle">Drop files below, choose a target device, and send over high-speed Wi-Fi</p>
+            </div>
+          </div>
+
+          <!-- Drag and Drop Staging Zone -->
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="file-input" multiple style="display: none;">
+            <div class="dropzone-icon-wrap">
+              <i data-lucide="upload"></i>
+            </div>
+            <h3 class="dropzone-title">Drop files here</h3>
+            <p class="dropzone-subtitle">or click to browse from this device</p>
+            
+            <div class="file-types-chips">
+              <span class="type-chip">Images</span>
+              <span class="type-chip">Videos</span>
+              <span class="type-chip">PDF Documents</span>
+              <span class="type-chip">Code Files</span>
+              <span class="type-chip">ZIP Archives</span>
+              <span class="type-chip">Audio</span>
+            </div>
+          </div>
+
+          <!-- Staged Files Queue -->
+          <div class="staged-files-section" id="staged-files-section">
+            <div class="staged-files-header">
+              <div>
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Selected Files (<span id="staged-files-count">0 files</span>)</h3>
+                <span id="staged-total-size" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Total: 0 B</span>
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm" id="add-sample-files-btn">
+                  <i data-lucide="plus-circle"></i> Add Sample Files
+                </button>
+                <button class="btn btn-secondary btn-sm" id="clear-staged-files-btn">
+                  <i data-lucide="trash-2"></i> Clear All
+                </button>
+              </div>
+            </div>
+
+            <div class="files-list" id="staged-files-list">
+              <!-- Dynamically populated files -->
+            </div>
+          </div>
+
+          <!-- Target Device Selection -->
+          <div class="target-device-selector">
+            <label class="form-label" style="font-size: 1rem; font-weight: 700;">Select Destination Device</label>
+            <div class="device-picker-grid" id="peer-picker-grid">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Start Transfer CTA Button -->
+          <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn btn-primary" id="start-transfer-btn" style="padding: 1rem 3rem; font-size: 1.1rem;">
+              <i data-lucide="send"></i> Start Transfer
+            </button>
+          </div>
+
+          <!-- Active Transfer Progress Card (Appears during simulation) -->
+          <div id="transfer-progress-view" style="display: none; margin-top: 3rem;">
+            <div class="transfer-progress-card">
+              <div class="tx-header">
+                <div class="tx-target-label" id="tx-target-label">
+                  <i data-lucide="wifi"></i> Sending to Rahul's Phone (192.168.1.8)
+                </div>
+                <div class="tx-file-title" id="tx-file-title">DSC_2048.jpg</div>
+              </div>
+
+              <!-- Animated Glowing Progress Bar -->
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="tx-progress-bar"></div>
+              </div>
+
+              <!-- Metrics -->
+              <div class="tx-metrics-row">
+                <span class="tx-percentage" id="tx-progress-percent">0%</span>
+                <span id="tx-transferred-bytes">0 B / 0 B</span>
+                <span>Speed: <strong id="tx-speed" class="mono">--</strong></span>
+                <span>Time remaining: <strong id="tx-remaining-time">--</strong></span>
+              </div>
+
+              <!-- Controls -->
+              <div class="tx-controls-row">
+                <button class="btn btn-secondary btn-sm" id="tx-pause-btn">
+                  <i data-lucide="pause"></i> Pause
+                </button>
+                <button class="btn btn-danger btn-sm" id="tx-cancel-btn">
+                  <i data-lucide="x"></i> Cancel
+                </button>
+              </div>
+
+              <!-- Transfer Complete Celebration Card -->
+              <div class="transfer-success-card" id="transfer-success-card" style="display: none;">
+                <div class="success-burst-icon">
+                  <i data-lucide="check"></i>
+                </div>
+                <h3 class="success-title">Transfer Complete!</h3>
+                <p class="success-desc" id="tx-success-size">31.5 MB transferred successfully to Rahul's Phone</p>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                  <button class="btn btn-primary" id="tx-send-more-btn">
+                    <i data-lucide="plus"></i> Send More Files
+                  </button>
+                  <button class="btn btn-secondary" id="tx-view-history-btn">
+                    <i data-lucide="history"></i> View in History
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VIEW 3: RECEIVE FILES
+           =================================================================== -->
+      <section class="view-section" id="view-receive">
+        <div class="receiver-card">
+          <div class="receiver-radar">
+            <i data-lucide="radio"></i>
+          </div>
+
+          <h2 style="font-size: 1.85rem; font-weight: 800; margin-bottom: 0.5rem;">Ready to receive</h2>
+          <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 1.5rem;">
+            Your device is discoverable to everyone on this local Wi-Fi network.
+          </p>
+
+          <div class="receiver-info-box">
+            <div class="receiver-info-item">
+              <label>Device Name</label>
+              <span id="receiver-device-name">Umesh's Laptop</span>
+            </div>
+            <div class="receiver-info-item">
+              <label>Local Address</label>
+              <span class="mono" id="receiver-local-ip">192.168.1.5:3000</span>
+            </div>
+            <div class="receiver-info-item">
+              <label>Connection Status</label>
+              <span style="color: var(--accent-emerald);">🟢 Waiting for incoming files</span>
+            </div>
+            <div class="receiver-info-item">
+              <label>Network</label>
+              <span id="receiver-network">Campus Wi-Fi (5 GHz)</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 2rem;">
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+              Want to test the incoming file transfer experience?
+            </p>
+            <button class="btn btn-primary" id="simulate-incoming-btn">
+              <i data-lucide="bell"></i> Simulate Incoming Transfer Request
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VIEW 4: CONNECTED DEVICES
+           =================================================================== -->
+      <section class="view-section" id="view-devices">
+        <div class="section-heading-wrap">
+          <div>
+            <h2 class="section-title">Connected Devices</h2>
+            <p class="section-subtitle">All laptops, smartphones, and computers sharing your local subnet (192.168.1.0/24)</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="full-refresh-devices-btn">
+              <i data-lucide="refresh-cw"></i> Refresh Devices
+            </button>
+            <button class="btn btn-secondary btn-sm" id="full-toggle-empty-devices-btn">
+              <i data-lucide="toggle-left"></i> Toggle Empty State
+            </button>
+          </div>
+        </div>
+
+        <div class="devices-grid" id="full-devices-grid">
+          <!-- Populated from transferService -->
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VIEW 5: TRANSFER HISTORY
+           =================================================================== -->
+      <section class="view-section" id="view-history">
+        <div class="section-heading-wrap">
+          <div>
+            <h2 class="section-title">Transfer History</h2>
+            <p class="section-subtitle">Log of all files sent and received over the local network</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="clear-history-btn">
+            <i data-lucide="trash-2"></i> Clear History
+          </button>
+        </div>
+
+        <div class="history-filters-bar">
+          <div class="filter-pills">
+            <button class="filter-pill history-filter-pill active" data-filter="all">All</button>
+            <button class="filter-pill history-filter-pill" data-filter="sent">Sent</button>
+            <button class="filter-pill history-filter-pill" data-filter="received">Received</button>
+            <button class="filter-pill history-filter-pill" data-filter="completed">Completed</button>
+            <button class="filter-pill history-filter-pill" data-filter="failed">Failed</button>
+          </div>
+
+          <div class="search-input-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" id="history-search-input" class="search-input" placeholder="Search by file name or peer...">
+          </div>
+        </div>
+
+        <div class="history-card">
+          <div id="history-list">
+            <!-- Dynamic history items -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           VIEW 6: SETTINGS
+           =================================================================== -->
+      <section class="view-section" id="view-settings">
+        <div class="settings-container">
+          
+          <div class="section-heading-wrap">
+            <div>
+              <h2 class="section-title">Application Settings</h2>
+              <p class="section-subtitle">Customize your device identity and local transfer preferences</p>
+            </div>
+          </div>
+
+          <form id="settings-form">
+            <!-- Device Settings -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3 style="font-size: 1.15rem; font-weight: 700;">Device Settings</h3>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-device-name">Device Name</label>
+                <input type="text" id="setting-device-name" class="form-input" value="Umesh's Laptop" placeholder="Enter device name">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-device-type">Device Type</label>
+                <select id="setting-device-type" class="form-input">
+                  <option value="laptop">Laptop (💻)</option>
+                  <option value="smartphone">Smartphone (📱)</option>
+                  <option value="desktop">Desktop PC (🖥️)</option>
+                  <option value="tablet">Tablet (📟)</option>
+                </select>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <h4>Local Network Visibility</h4>
+                  <p>Allow other devices on this Wi-Fi to discover and send you files</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="setting-visibility" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Transfer Settings -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <h3 style="font-size: 1.15rem; font-weight: 700;">Transfer Preferences</h3>
+              </div>
+
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <h4>Auto-Accept Transfers</h4>
+                  <p>Automatically accept incoming files without showing confirmation prompt</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="setting-auto-accept">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="form-group" style="margin-top: 1rem;">
+                <label class="form-label" for="setting-download-location">Download Location</label>
+                <input type="text" id="setting-download-location" class="form-input" value="Downloads/CampusDrop">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-max-size">Maximum Transfer Size (MB)</label>
+                <input type="number" id="setting-max-size" class="form-input" value="2048" min="100" max="10000">
+              </div>
+            </div>
+
+            <!-- Privacy & Local Security Guarantee Banner -->
+            <div class="privacy-banner">
+              <div class="privacy-banner-title">
+                <i data-lucide="shield-check"></i>
+                <span>Privacy &amp; Local Network Architecture</span>
+              </div>
+              <ul class="privacy-list">
+                <li>
+                  <i data-lucide="check"></i>
+                  <span><strong>Files stay 100% local:</strong> Transfers happen directly point-to-point between devices connected to the same Wi-Fi router or hotspot.</span>
+                </li>
+                <li>
+                  <i data-lucide="check"></i>
+                  <span><strong>Zero cloud uploads:</strong> No data is ever sent to external cloud servers, databases, or third parties.</span>
+                </li>
+                <li>
+                  <i data-lucide="check"></i>
+                  <span><strong>Internet access is not required:</strong> Even if the campus Wi-Fi has no active WAN connection, local device-to-device transfers will continue at full Wi-Fi speeds.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: right;">
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="save"></i> Save Settings
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================
+       MODAL 1: INCOMING TRANSFER REQUEST PROMPT
+       =================================================================== -->
+  <div class="modal-backdrop" id="incoming-modal" role="dialog" aria-modal="true" aria-labelledby="incoming-modal-title">
+    <div class="modal-dialog">
+      <div class="incoming-req-icon">
+        <i data-lucide="download-cloud"></i>
+      </div>
+
+      <h3 id="incoming-modal-title" style="font-size: 1.45rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem;">Incoming Transfer</h3>
+      <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+        A nearby device wants to transfer files to you over the local network.
+      </p>
+
+      <div class="incoming-meta-card">
+        <div class="incoming-meta-row">
+          <span>From:</span>
+          <strong id="incoming-sender-name">Rahul's Phone</strong>
+        </div>
+        <div class="incoming-meta-row">
+          <span>Sender IP:</span>
+          <span class="mono" id="incoming-sender-ip">192.168.1.8</span>
+        </div>
+        <div class="incoming-meta-row">
+          <span>Files:</span>
+          <strong id="incoming-files-count">3 files</strong>
+        </div>
+        <div class="incoming-meta-row">
+          <span>Total Size:</span>
+          <strong id="incoming-total-size">84.2 MB</strong>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button class="btn btn-primary" id="incoming-accept-btn" style="flex: 1;">
+          <i data-lucide="check"></i> Accept
+        </button>
+        <button class="btn btn-danger" id="incoming-reject-btn" style="flex: 1;">
+          <i data-lucide="x"></i> Reject
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: QR CONNECTION MODAL
+       =================================================================== -->
+  <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-dialog" style="text-align: center;">
+      <button class="modal-close-btn" id="qr-close-btn" aria-label="Close QR Modal">
+        <i data-lucide="x"></i>
+      </button>
+
+      <h3 id="qr-modal-title" style="font-size: 1.45rem; font-weight: 800; margin-bottom: 0.5rem;">Connect Another Device</h3>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; max-width: 380px; margin: 0 auto;">
+        Scan this QR code from any smartphone or tablet connected to the same Wi-Fi / hotspot.
+      </p>
+
+      <!-- Offline Dynamic HTML5 Canvas QR Code -->
+      <div class="qr-canvas-wrap">
+        <canvas id="qr-canvas" width="200" height="200"></canvas>
+      </div>
+
+      <div>
+        <div class="local-ip-badge">
+          <i data-lucide="link"></i>
+          <span class="mono" id="qr-local-ip-text">http://192.168.1.5:3000</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 0.5rem;">
+        <button class="btn btn-secondary btn-sm" id="copy-qr-address-btn">
+          <i data-lucide="copy"></i> Copy Local Address
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container (Populated via components.js) -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Application Scripts -->
+  <script src="js/transferService.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
