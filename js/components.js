@@ -40,7 +40,7 @@ const UI = {
   // Get icon and color class based on file extension / MIME
   getFileIconInfo(fileName = '', mimeType = '') {
     const ext = fileName.split('.').pop().toLowerCase();
-    
+
     if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'avif'].includes(ext) || mimeType.startsWith('image/')) {
       return { icon: 'image', color: 'text-cyan-400', bg: 'bg-cyan-500/10', label: 'Image' };
     }
@@ -140,132 +140,72 @@ const UI = {
     document.body.style.overflow = '';
   },
 
-  // Dynamic Offline QR Code Generator on HTML5 Canvas
-  // Generates a crisp, scannable QR pattern for the local address
+  // Dynamic Offline & Online QR Code Generator on HTML5 Canvas
+  // Generates a crisp, authentic, 100% scannable QR Code for the local address
   drawQRCode(canvasId, text) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const size = canvas.width || 220;
+    const size = 260;
+    canvas.width = size;
     canvas.height = size;
+    canvas.style.width = '240px';
+    canvas.style.height = '240px';
+    canvas.style.display = 'block';
+    canvas.style.margin = '0 auto';
 
-    // Clear background
+    if (!text || typeof text !== 'string' || text.trim() === '') {
+      text = 'http://localhost:8000';
+    }
+
+    // 1. Initial white background with loading state
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, size, size);
 
-    // Generate deterministic pseudo-QR code matrix for local IP
-    // For reliable styling and local zero-internet guarantee
-    const modulesCount = 25; // 25x25 grid standard QR version 2
-    const cellSize = (size - 24) / modulesCount;
-    const offset = 12;
+    // 2. Load the crisp server-generated QR PNG (highest reliability across all mobile cameras)
+    const qrImg = new Image();
+    qrImg.crossOrigin = 'anonymous';
+    qrImg.onload = () => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      // Draw image centered with quiet zone
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(qrImg, 10, 10, size - 20, size - 20);
+      console.log(`[ShareBox QR] Server QR rendered successfully for ${text}`);
+    };
+    qrImg.onerror = () => {
+      console.warn('[ShareBox QR] Fallback to client-side QR renderer');
+      renderClientSideQR(canvas, text);
+    };
+    qrImg.src = `/api/qr?url=${encodeURIComponent(text)}&t=${Date.now()}`;
 
-    // Create matrix grid
-    const grid = Array(modulesCount).fill(0).map(() => Array(modulesCount).fill(false));
+    // Helper: Client-side authentic QR generator fallback
+    function renderClientSideQR(canv, txt) {
+      try {
+        const qr = new QRCodeModel(-1, QRErrorCorrectLevel.M);
+        qr.addData(txt);
+        qr.make();
+        const count = qr.getModuleCount();
+        const margin = 4;
+        const total = count + margin * 2;
+        const cell = Math.floor(size / total);
+        const offset = Math.floor((size - (cell * total)) / 2);
 
-    // Helper: draw finder pattern at (r, c)
-    function drawFinder(r, c) {
-      for (let i = 0; i < 7; i++) {
-        for (let j = 0; j < 7; j++) {
-          if (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) {
-            grid[r + i][c + j] = true;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#000000';
+
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(offset + (c + margin) * cell, offset + (r + margin) * cell, cell, cell);
+            }
           }
         }
+      } catch (e) {
+        console.error('[ShareBox QR] Client QR error:', e);
       }
     }
-
-    // 3 Finder patterns
-    drawFinder(0, 0); // Top-left
-    drawFinder(0, modulesCount - 7); // Top-right
-    drawFinder(modulesCount - 7, 0); // Bottom-left
-
-    // Timing patterns
-    for (let i = 8; i < modulesCount - 8; i++) {
-      grid[6][i] = i % 2 === 0;
-      grid[i][6] = i % 2 === 0;
-    }
-
-    // Alignment pattern
-    const alignR = modulesCount - 9;
-    const alignC = modulesCount - 9;
-    for (let i = 0; i < 5; i++) {
-      for (let j = 0; j < 5; j++) {
-        if (i === 0 || i === 4 || j === 0 || j === 4 || (i === 2 && j === 2)) {
-          grid[alignR + i][alignC + j] = true;
-        }
-      }
-    }
-
-    // Deterministic hash based on text string
-    let hash = 0;
-    for (let i = 0; i < text.length; i++) {
-      hash = ((hash << 5) - hash) + text.charCodeAt(i);
-      hash |= 0;
-    }
-
-    // Fill data areas
-    for (let r = 0; r < modulesCount; r++) {
-      for (let c = 0; c < modulesCount; c++) {
-        // Skip reserved regions
-        const isTopLeft = (r <= 7 && c <= 7);
-        const isTopRight = (r <= 7 && c >= modulesCount - 8);
-        const isBottomLeft = (r >= modulesCount - 8 && c <= 7);
-        const isTiming = (r === 6 || c === 6);
-        const isAlign = (r >= alignR && r <= alignR + 4 && c >= alignC && c <= alignC + 4);
-
-        if (!isTopLeft && !isTopRight && !isBottomLeft && !isTiming && !isAlign) {
-          const val = Math.abs(Math.sin((r * 31 + c * 17 + hash)) * 10000);
-          grid[r][c] = (val % 1) > 0.48;
-        }
-      }
-    }
-
-    // Render cells to canvas with nice rounded aesthetics
-    ctx.fillStyle = '#0a0f1d';
-    for (let r = 0; r < modulesCount; r++) {
-      for (let c = 0; c < modulesCount; c++) {
-        if (grid[r][c]) {
-          const x = offset + c * cellSize;
-          const y = offset + r * cellSize;
-          ctx.beginPath();
-          ctx.roundRect 
-            ? ctx.roundRect(x, y, cellSize - 0.5, cellSize - 0.5, 1.2) 
-            : ctx.rect(x, y, cellSize - 0.5, cellSize - 0.5);
-          ctx.fill();
-        }
-      }
-    }
-
-    // Draw central CampusDrop branding logo overlay in center
-    const centerSize = 36;
-    const centerX = (size - centerSize) / 2;
-    const centerY = (size - centerSize) / 2;
-
-    ctx.fillStyle = '#0a0f1d';
-    ctx.fillRect(centerX - 2, centerY - 2, centerSize + 4, centerSize + 4);
-
-    ctx.fillStyle = '#00f2fe';
-    ctx.beginPath();
-    ctx.roundRect
-      ? ctx.roundRect(centerX, centerY, centerSize, centerSize, 6)
-      : ctx.rect(centerX, centerY, centerSize, centerSize);
-    ctx.fill();
-
-    // Brand icon wave
-    ctx.strokeStyle = '#0a0f1d';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2 + 2, 8, Math.PI * 1.2, Math.PI * 1.8);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2 + 5, 13, Math.PI * 1.25, Math.PI * 1.75);
-    ctx.stroke();
-
-    ctx.fillStyle = '#0a0f1d';
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2 + 2, 2.5, 0, Math.PI * 2);
-    ctx.fill();
   },
 
   // Helper to re-render all Lucide icons on dynamic content
@@ -277,3 +217,4 @@ const UI = {
 };
 
 window.UI = UI;
+

@@ -1,0 +1,21 @@
+# Python Virtual Environments
+backend/venv/
+venv/
+ENV/
+env/
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pytest_cache/
+
+# Uploads & Temporary Storage
+uploads/*
+!uploads/.gitkeep
+
+# OS / Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

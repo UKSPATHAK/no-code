@@ -1,22 +1,27 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusDrop - Local Campus File Sharing | No Internet. No App.</title>
-  <meta name="description" content="Share files, photos, documents, and videos locally across your college campus over Wi-Fi or mobile hotspot. No internet, no uploads, no app installation required.">
+  <title>ShareBox - Local Campus File Sharing | No Internet. No App.</title>
+  <meta name="description"
+    content="Share files, photos, documents, and videos locally across your college campus over Wi-Fi or mobile hotspot. No internet, no uploads, no app installation required.">
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- CampusDrop Styles -->
+  <!-- ShareBox Styles -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
+
 <body>
 
   <!-- Top Navigation Header -->
@@ -28,7 +33,7 @@
           <i data-lucide="radio"></i>
         </div>
         <div class="brand-details">
-          <div class="brand-name">Campus<span>Drop</span></div>
+          <div class="brand-name">Share<span>Box</span></div>
           <div class="brand-tagline">Share locally. No internet. No app.</div>
         </div>
       </a>
@@ -76,7 +81,8 @@
         </div>
 
         <!-- Theme Toggle Button -->
-        <button class="btn-icon" id="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+        <button class="btn-icon" id="theme-toggle-btn" aria-label="Toggle Dark/Light Mode"
+          title="Toggle Dark/Light Mode">
           <i data-lucide="sun"></i>
         </button>
 
@@ -96,7 +102,21 @@
            VIEW 1: HOME / DASHBOARD
            =================================================================== -->
       <section class="view-section active" id="view-home">
-        
+
+        <!-- Mobile Connected Header Card (Visible on Phone/Tablet) -->
+        <div class="mobile-connected-banner" id="mobile-connected-banner" style="display: none;">
+          <div class="mobile-connected-left">
+            <div class="mobile-connected-icon">📱</div>
+            <div class="mobile-connected-info">
+              <div class="mobile-connected-title">Connected to ShareBox PC</div>
+              <div class="mobile-connected-host" id="mobile-host-info">Host: Loading...</div>
+            </div>
+          </div>
+          <div class="mobile-connected-badge">
+            <span class="dot" style="background: var(--accent-emerald);"></span> Local P2P Online
+          </div>
+        </div>
+
         <!-- Hero Section -->
         <div class="hero">
           <div class="hero-content">
@@ -112,7 +132,8 @@
             </div>
 
             <p class="hero-subtitle">
-              Connect to the same Wi-Fi or hotspot and transfer files directly between devices — no internet, no uploads, no app installation.
+              Connect to the same Wi-Fi or hotspot and transfer files directly between devices — no internet, no
+              uploads, no app installation.
             </p>
 
             <div class="hero-actions">
@@ -152,32 +173,108 @@
               <!-- Node 1: Laptop (This Device) -->
               <div class="mesh-node mesh-node-1" title="Your Laptop (192.168.1.5)">
                 <div class="mesh-node-icon">💻</div>
-                <div class="mesh-node-label">Umesh (You)</div>
+                <div class="mesh-node-label" id="mesh-self-label">This Device</div>
               </div>
 
-              <!-- Node 2: Rahul's Phone -->
-              <div class="mesh-node mesh-node-2" title="Rahul's Phone (192.168.1.8)">
+              <!-- Node 2: Phone -->
+              <div class="mesh-node mesh-node-2" title="Nearby Phone">
                 <div class="mesh-node-icon">📱</div>
-                <div class="mesh-node-label">Rahul's Phone</div>
+                <div class="mesh-node-label" id="mesh-peer-label">Waiting for phone...</div>
               </div>
 
-              <!-- Node 3: Library PC -->
-              <div class="mesh-node mesh-node-3" title="Library Computer (192.168.1.12)">
+              <!-- Node 3: Campus Peer -->
+              <div class="mesh-node mesh-node-3" title="Campus Peer">
                 <div class="mesh-node-icon">🖥️</div>
-                <div class="mesh-node-label">Library PC-4</div>
+                <div class="mesh-node-label">Nearby Device</div>
               </div>
             </div>
 
             <div class="mesh-status-footer">
               <div class="mesh-status-item">
                 <i data-lucide="check-circle-2" style="color: var(--accent-emerald); width: 15px; height: 15px;"></i>
-                <span>Subnet: <strong class="mono">192.168.1.0/24</strong></span>
+                <span>Status: <strong class="mono" id="mesh-status-text">Server Active</strong></span>
               </div>
               <div class="mesh-status-item">
                 <i data-lucide="activity" style="color: var(--accent-cyan); width: 15px; height: 15px;"></i>
-                <span>Local Speed: <strong>~120 Mbps</strong></span>
+                <span>Speed: <strong>~120 Mbps (LAN)</strong></span>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Connection Diagnostics & Phone Pairing Panel -->
+        <div class="connection-diagnostics-panel" id="connection-diagnostics-panel">
+          <div class="diag-header">
+            <div class="diag-title">
+              <i data-lucide="activity"></i>
+              <span>PC &amp; Phone Connection Diagnostics</span>
+            </div>
+            <div class="diag-overall-status" id="diag-overall-status">
+              <span class="status-indicator-dot dot-pulse-green"></span>
+              <span id="diag-status-badge">Server Online &bull; Ready to Pair</span>
+            </div>
+          </div>
+
+          <div class="diag-grid">
+            <!-- Checklist items -->
+            <div class="diag-item" id="diag-item-server">
+              <span class="diag-icon-status status-pass">🟢</span>
+              <div class="diag-item-info">
+                <div class="diag-item-title">Local Server</div>
+                <div class="diag-item-desc" id="diag-server-desc">Running on 0.0.0.0:8000</div>
+              </div>
+            </div>
+
+            <div class="diag-item" id="diag-item-ip">
+              <span class="diag-icon-status status-pass">🟢</span>
+              <div class="diag-item-info">
+                <div class="diag-item-title">Local LAN IP</div>
+                <div class="diag-item-desc mono" id="diag-ip-desc">Detecting...</div>
+              </div>
+            </div>
+
+            <div class="diag-item" id="diag-item-qr">
+              <span class="diag-icon-status status-pass">🟢</span>
+              <div class="diag-item-info">
+                <div class="diag-item-title">QR Code URL</div>
+                <div class="diag-item-desc mono" id="diag-qr-desc">Ready</div>
+              </div>
+            </div>
+
+            <div class="diag-item" id="diag-item-phone">
+              <span class="diag-icon-status status-waiting" id="diag-phone-icon">🟡</span>
+              <div class="diag-item-info">
+                <div class="diag-item-title" id="diag-phone-title">Phone Connection</div>
+                <div class="diag-item-desc" id="diag-phone-desc">Waiting for phone to scan QR...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Connection Bar -->
+          <div class="diag-meta-bar">
+            <div class="diag-meta-item">
+              <span class="diag-meta-label">PC IP:</span>
+              <strong class="mono" id="diag-meta-ip">Detecting...</strong>
+            </div>
+            <div class="diag-meta-item">
+              <span class="diag-meta-label">Port:</span>
+              <strong class="mono" id="diag-meta-port">8000</strong>
+            </div>
+            <div class="diag-meta-item diag-url-box">
+              <span class="diag-meta-label">Connection URL:</span>
+              <span class="mono diag-url-text" id="diag-meta-url">http://...</span>
+              <button class="btn btn-sm btn-primary" id="diag-copy-url-btn" title="Copy Connection URL">
+                <i data-lucide="copy"></i> Copy URL
+              </button>
+            </div>
+          </div>
+
+          <!-- Windows Firewall & Hotspot Troubleshooting Info -->
+          <div class="diag-troubleshoot-note">
+            <i data-lucide="info"></i>
+            <span>
+              <strong>Windows Firewall Tip:</strong> If your phone cannot load the page, ensure both devices are on the same Wi-Fi or PC Hotspot, and allow Python through Windows Defender Firewall.
+            </span>
           </div>
         </div>
 
@@ -196,7 +293,8 @@
               <i data-lucide="upload-cloud"></i>
             </div>
             <h3 class="action-card-title">Send Files</h3>
-            <p class="action-card-desc">Select documents, lab assignments, videos, or archives and send directly to any nearby device.</p>
+            <p class="action-card-desc">Select documents, lab assignments, videos, or archives and send directly to any
+              nearby device.</p>
             <div class="action-card-btn">
               <span>Choose Files</span>
               <i data-lucide="arrow-right"></i>
@@ -209,7 +307,8 @@
               <i data-lucide="download-cloud"></i>
             </div>
             <h3 class="action-card-title">Receive Files</h3>
-            <p class="action-card-desc">Make your device discoverable to classmates and receive files directly with one click.</p>
+            <p class="action-card-desc">Make your device discoverable to classmates and receive files directly with one
+              click.</p>
             <div class="action-card-btn">
               <span>Open Receiver</span>
               <i data-lucide="arrow-right"></i>
@@ -222,7 +321,8 @@
               <i data-lucide="smartphone"></i>
             </div>
             <h3 class="action-card-title">Connect Device</h3>
-            <p class="action-card-desc">Scan a fast QR code or copy your local IP address to pair any phone, laptop, or tablet instantly.</p>
+            <p class="action-card-desc">Scan a fast QR code or copy your local IP address to pair any phone, laptop, or
+              tablet instantly.</p>
             <div class="action-card-btn">
               <span>Connect (QR Code)</span>
               <i data-lucide="arrow-right"></i>
@@ -282,7 +382,8 @@
             <button class="btn btn-secondary btn-sm" id="refresh-devices-btn">
               <i data-lucide="refresh-cw"></i> Refresh Devices
             </button>
-            <button class="btn btn-secondary btn-sm" id="toggle-empty-devices-btn" title="Toggle Empty State for testing">
+            <button class="btn btn-secondary btn-sm" id="toggle-empty-devices-btn"
+              title="Toggle Empty State for testing">
               <i data-lucide="toggle-left"></i> Toggle Empty State
             </button>
           </div>
@@ -299,7 +400,7 @@
            =================================================================== -->
       <section class="view-section" id="view-send">
         <div class="transfer-container">
-          
+
           <div class="section-heading-wrap" style="text-align: center; justify-content: center; margin-bottom: 2rem;">
             <div>
               <h2 class="section-title">Send Files Locally</h2>
@@ -315,7 +416,7 @@
             </div>
             <h3 class="dropzone-title">Drop files here</h3>
             <p class="dropzone-subtitle">or click to browse from this device</p>
-            
+
             <div class="file-types-chips">
               <span class="type-chip">Images</span>
               <span class="type-chip">Videos</span>
@@ -330,8 +431,10 @@
           <div class="staged-files-section" id="staged-files-section">
             <div class="staged-files-header">
               <div>
-                <h3 style="font-size: 1.1rem; font-weight: 700;">Selected Files (<span id="staged-files-count">0 files</span>)</h3>
-                <span id="staged-total-size" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Total: 0 B</span>
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Selected Files (<span id="staged-files-count">0
+                    files</span>)</h3>
+                <span id="staged-total-size"
+                  style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Total: 0 B</span>
               </div>
               <div style="display: flex; gap: 0.5rem;">
                 <button class="btn btn-secondary btn-sm" id="add-sample-files-btn">
@@ -452,12 +555,17 @@
           </div>
 
           <div style="margin-top: 2rem;">
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
-              Want to test the incoming file transfer experience?
+            <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem;">
+              <button class="btn btn-primary" id="receive-show-qr-btn">
+                <i data-lucide="qr-code"></i> Show QR Code to Pair
+              </button>
+              <button class="btn btn-secondary" id="simulate-incoming-btn">
+                <i data-lucide="bell"></i> Test Notification
+              </button>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-muted);">
+              Scan the QR code from another device on the same Wi-Fi to start sending files to this device.
             </p>
-            <button class="btn btn-primary" id="simulate-incoming-btn">
-              <i data-lucide="bell"></i> Simulate Incoming Transfer Request
-            </button>
           </div>
         </div>
       </section>
@@ -469,7 +577,8 @@
         <div class="section-heading-wrap">
           <div>
             <h2 class="section-title">Connected Devices</h2>
-            <p class="section-subtitle">All laptops, smartphones, and computers sharing your local subnet (192.168.1.0/24)</p>
+            <p class="section-subtitle">All laptops, smartphones, and computers sharing your local subnet
+              (192.168.1.0/24)</p>
           </div>
           <div style="display: flex; gap: 0.5rem;">
             <button class="btn btn-secondary btn-sm" id="full-refresh-devices-btn">
@@ -511,7 +620,8 @@
 
           <div class="search-input-wrap">
             <i data-lucide="search"></i>
-            <input type="text" id="history-search-input" class="search-input" placeholder="Search by file name or peer...">
+            <input type="text" id="history-search-input" class="search-input"
+              placeholder="Search by file name or peer...">
           </div>
         </div>
 
@@ -527,7 +637,7 @@
            =================================================================== -->
       <section class="view-section" id="view-settings">
         <div class="settings-container">
-          
+
           <div class="section-heading-wrap">
             <div>
               <h2 class="section-title">Application Settings</h2>
@@ -544,7 +654,8 @@
 
               <div class="form-group">
                 <label class="form-label" for="setting-device-name">Device Name</label>
-                <input type="text" id="setting-device-name" class="form-input" value="Umesh's Laptop" placeholder="Enter device name">
+                <input type="text" id="setting-device-name" class="form-input" value="Umesh's Laptop"
+                  placeholder="Enter device name">
               </div>
 
               <div class="form-group">
@@ -606,15 +717,18 @@
               <ul class="privacy-list">
                 <li>
                   <i data-lucide="check"></i>
-                  <span><strong>Files stay 100% local:</strong> Transfers happen directly point-to-point between devices connected to the same Wi-Fi router or hotspot.</span>
+                  <span><strong>Files stay 100% local:</strong> Transfers happen directly point-to-point between devices
+                    connected to the same Wi-Fi router or hotspot.</span>
                 </li>
                 <li>
                   <i data-lucide="check"></i>
-                  <span><strong>Zero cloud uploads:</strong> No data is ever sent to external cloud servers, databases, or third parties.</span>
+                  <span><strong>Zero cloud uploads:</strong> No data is ever sent to external cloud servers, databases,
+                    or third parties.</span>
                 </li>
                 <li>
                   <i data-lucide="check"></i>
-                  <span><strong>Internet access is not required:</strong> Even if the campus Wi-Fi has no active WAN connection, local device-to-device transfers will continue at full Wi-Fi speeds.</span>
+                  <span><strong>Internet access is not required:</strong> Even if the campus Wi-Fi has no active WAN
+                    connection, local device-to-device transfers will continue at full Wi-Fi speeds.</span>
                 </li>
               </ul>
             </div>
@@ -635,13 +749,15 @@
   <!-- ===================================================================
        MODAL 1: INCOMING TRANSFER REQUEST PROMPT
        =================================================================== -->
-  <div class="modal-backdrop" id="incoming-modal" role="dialog" aria-modal="true" aria-labelledby="incoming-modal-title">
+  <div class="modal-backdrop" id="incoming-modal" role="dialog" aria-modal="true"
+    aria-labelledby="incoming-modal-title">
     <div class="modal-dialog">
       <div class="incoming-req-icon">
         <i data-lucide="download-cloud"></i>
       </div>
 
-      <h3 id="incoming-modal-title" style="font-size: 1.45rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem;">Incoming Transfer</h3>
+      <h3 id="incoming-modal-title"
+        style="font-size: 1.45rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem;">Incoming Transfer</h3>
       <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
         A nearby device wants to transfer files to you over the local network.
       </p>
@@ -680,32 +796,49 @@
        MODAL 2: QR CONNECTION MODAL
        =================================================================== -->
   <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
-    <div class="modal-dialog" style="text-align: center;">
+    <div class="modal-dialog" style="text-align: center; max-width: 440px;">
       <button class="modal-close-btn" id="qr-close-btn" aria-label="Close QR Modal">
         <i data-lucide="x"></i>
       </button>
 
-      <h3 id="qr-modal-title" style="font-size: 1.45rem; font-weight: 800; margin-bottom: 0.5rem;">Connect Another Device</h3>
-      <p style="color: var(--text-secondary); font-size: 0.875rem; max-width: 380px; margin: 0 auto;">
-        Scan this QR code from any smartphone or tablet connected to the same Wi-Fi / hotspot.
+      <h3 id="qr-modal-title" style="font-size: 1.45rem; font-weight: 800; margin-bottom: 0.35rem;">Connect Phone to PC</h3>
+      <p style="color: var(--text-secondary); font-size: 0.875rem; max-width: 360px; margin: 0 auto 0.75rem;">
+        Scan this QR code from your phone camera on the same Wi-Fi or PC Hotspot.
       </p>
 
-      <!-- Offline Dynamic HTML5 Canvas QR Code -->
-      <div class="qr-canvas-wrap">
-        <canvas id="qr-canvas" width="200" height="200"></canvas>
+      <!-- Live Pairing Status Badge -->
+      <div class="modal-pairing-status" id="modal-pairing-status">
+        <span class="pairing-dot" id="modal-pairing-dot"></span>
+        <span id="modal-pairing-text">Waiting for phone to scan...</span>
+      </div>
+
+      <!-- Offline Authentic High-Contrast QR Code -->
+      <div class="qr-canvas-wrap" style="margin: 0.75rem auto; padding: 12px; background: #ffffff; border-radius: 16px; display: inline-block;">
+        <canvas id="qr-canvas" width="240" height="240"></canvas>
       </div>
 
       <div>
-        <div class="local-ip-badge">
+        <div class="local-ip-badge" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0.5rem auto; max-width: 360px;">
           <i data-lucide="link"></i>
-          <span class="mono" id="qr-local-ip-text">http://192.168.1.5:3000</span>
+          <span class="mono" id="qr-local-ip-text" style="font-weight: 600;">http://...</span>
         </div>
       </div>
 
-      <div style="margin-top: 0.5rem;">
-        <button class="btn btn-secondary btn-sm" id="copy-qr-address-btn">
-          <i data-lucide="copy"></i> Copy Local Address
+      <div style="margin-top: 0.75rem; display: flex; justify-content: center; gap: 8px;">
+        <button class="btn btn-primary btn-sm" id="copy-qr-address-btn">
+          <i data-lucide="copy"></i> Copy URL
         </button>
+        <button class="btn btn-secondary btn-sm" id="test-qr-link-btn">
+          <i data-lucide="external-link"></i> Test Link
+        </button>
+      </div>
+
+      <!-- Windows Firewall Helper -->
+      <div style="margin-top: 1rem; padding: 10px 12px; background: rgba(255, 255, 255, 0.04); border-radius: 8px; font-size: 0.78rem; color: var(--text-muted); text-align: left; line-height: 1.45;">
+        <div style="font-weight: 600; color: var(--text-secondary); margin-bottom: 3px;">
+          <i data-lucide="shield" style="width: 13px; height: 13px; vertical-align: -2px; color: var(--accent-amber);"></i> Note for Windows Users:
+        </div>
+        If your phone cannot load the page, make sure Windows Firewall allows Python on port 8000, or switch your Wi-Fi network profile to "Private".
       </div>
     </div>
   </div>
@@ -718,4 +851,5 @@
   <script src="js/components.js"></script>
   <script src="js/app.js"></script>
 </body>
+
 </html>

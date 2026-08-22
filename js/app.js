@@ -1,6 +1,6 @@
 /**
- * CampusDrop - Main Application Controller
- * Handles Navigation, Drag-and-Drop, State Synchronization, Modals & Transfers
+ * ShareBox - Main Application Controller
+ * Handles Navigation, Real Device Discovery, File Staging, WebSocket Events, Modals & Transfers
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -123,9 +123,6 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPeerPicker();
     renderStagedFiles();
     UI.refreshIcons();
-
-    // Render default sample files for instant preview experience
-    addSampleFiles(false);
   }
 
   // --- Theme Controller ---
@@ -155,11 +152,85 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Header & Info Sync ---
   function renderHeaderInfo() {
     const device = window.transferService.getLocalDeviceInfo();
+    const network = window.transferService.networkInfo || {};
+    const localIp = network.local_ip || device.ip || '127.0.0.1';
+    const port = network.port || device.port || 8000;
+    const networkUrl = network.network_url || `http://${localIp}:${port}`;
+
     if (elements.navNetworkName) elements.navNetworkName.textContent = device.networkName || 'Campus Wi-Fi';
-    if (elements.navDeviceName) elements.navDeviceName.textContent = device.name || "Umesh's Laptop";
+    if (elements.navDeviceName) elements.navDeviceName.textContent = device.name || "My Device";
     if (elements.receiverDeviceName) elements.receiverDeviceName.textContent = device.name;
-    if (elements.receiverLocalIp) elements.receiverLocalIp.textContent = `${device.ip}:${device.port}`;
-    if (elements.qrLocalIpText) elements.qrLocalIpText.textContent = `http://${device.ip}:${device.port}`;
+    if (elements.receiverLocalIp) elements.receiverLocalIp.textContent = `${localIp}:${port}`;
+    if (elements.qrLocalIpText) elements.qrLocalIpText.textContent = networkUrl;
+
+    // Update Connection Diagnostics Panel
+    const diagIpDesc = document.getElementById('diag-ip-desc');
+    const diagServerDesc = document.getElementById('diag-server-desc');
+    const diagQrDesc = document.getElementById('diag-qr-desc');
+    const diagMetaIp = document.getElementById('diag-meta-ip');
+    const diagMetaPort = document.getElementById('diag-meta-port');
+    const diagMetaUrl = document.getElementById('diag-meta-url');
+
+    if (diagIpDesc) diagIpDesc.textContent = localIp;
+    if (diagServerDesc) diagServerDesc.textContent = `Running on 0.0.0.0:${port}`;
+    if (diagQrDesc) diagQrDesc.textContent = networkUrl;
+    if (diagMetaIp) diagMetaIp.textContent = localIp;
+    if (diagMetaPort) diagMetaPort.textContent = port;
+    if (diagMetaUrl) diagMetaUrl.textContent = networkUrl;
+
+    // Mobile Banner check
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 640;
+    const mobileBanner = document.getElementById('mobile-connected-banner');
+    const mobileHostInfo = document.getElementById('mobile-host-info');
+    if (mobileBanner && isMobile) {
+      mobileBanner.style.display = 'flex';
+      if (mobileHostInfo) mobileHostInfo.textContent = `Host: ${network.hostname || 'ShareBox PC'} (${localIp}:${port})`;
+    }
+
+    const selfMeshLabel = document.getElementById('mesh-self-label');
+    if (selfMeshLabel) selfMeshLabel.textContent = `${device.name} (You)`;
+
+    updatePhonePairingStatus();
+  }
+
+  // --- Update Phone Connection Status across UI ---
+  function updatePhonePairingStatus(peers) {
+    const otherPeers = peers || window.transferService.getAvailablePeers();
+    const phonePeer = otherPeers.find(p => p.type === 'smartphone' || p.type === 'tablet' || /phone|android|iphone|ios|mobile/i.test(p.name));
+    const anyOtherPeer = otherPeers[0];
+
+    const connectedPeer = phonePeer || anyOtherPeer;
+
+    const diagPhoneIcon = document.getElementById('diag-phone-icon');
+    const diagPhoneTitle = document.getElementById('diag-phone-title');
+    const diagPhoneDesc = document.getElementById('diag-phone-desc');
+    const diagStatusBadge = document.getElementById('diag-status-badge');
+    const diagOverallStatus = document.getElementById('diag-overall-status');
+    const modalPairingStatus = document.getElementById('modal-pairing-status');
+    const modalPairingText = document.getElementById('modal-pairing-text');
+    const meshPeerLabel = document.getElementById('mesh-peer-label');
+
+    if (connectedPeer) {
+      if (diagPhoneIcon) diagPhoneIcon.textContent = '🟢';
+      if (diagPhoneTitle) diagPhoneTitle.textContent = 'Phone Connected';
+      if (diagPhoneDesc) diagPhoneDesc.textContent = `${connectedPeer.name} (${connectedPeer.ip})`;
+      if (diagStatusBadge) diagStatusBadge.textContent = `Connected: ${connectedPeer.name}`;
+      if (diagOverallStatus) diagOverallStatus.classList.remove('status-waiting');
+
+      if (modalPairingStatus) modalPairingStatus.classList.add('connected');
+      if (modalPairingText) modalPairingText.textContent = `🟢 Connected: ${connectedPeer.name} (${connectedPeer.ip})`;
+      if (meshPeerLabel) meshPeerLabel.textContent = connectedPeer.name;
+    } else {
+      if (diagPhoneIcon) diagPhoneIcon.textContent = '🟡';
+      if (diagPhoneTitle) diagPhoneTitle.textContent = 'Phone Connection';
+      if (diagPhoneDesc) diagPhoneDesc.textContent = 'Waiting for phone to scan QR...';
+      if (diagStatusBadge) diagStatusBadge.textContent = 'Server Online • Ready to Pair';
+      if (diagOverallStatus) diagOverallStatus.classList.add('status-waiting');
+
+      if (modalPairingStatus) modalPairingStatus.classList.remove('connected');
+      if (modalPairingText) modalPairingText.textContent = 'Waiting for phone to scan...';
+      if (meshPeerLabel) meshPeerLabel.textContent = 'Waiting for phone...';
+    }
   }
 
   // --- Navigation & Routing ---
@@ -233,6 +304,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const peers = await window.transferService.discoverDevices();
     
+    if (peers.length === 0) {
+      const emptyHtml = `
+        <div class="empty-state" style="grid-column: 1 / -1; padding: 2.5rem 1.5rem;">
+          <div class="empty-state-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald);">
+            <i data-lucide="radar"></i>
+          </div>
+          <h3 class="empty-state-title">Scanning Campus Wi-Fi Network...</h3>
+          <p class="empty-state-desc" style="max-width: 460px; margin: 0.5rem auto 1.25rem;">
+            You are ready to receive files. To send files to another device, connect it to the same Wi-Fi / hotspot and open ShareBox!
+          </p>
+          <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" id="btn-empty-qr">
+              <i data-lucide="qr-code"></i> Show QR Code
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-empty-refresh-scan">
+              <i data-lucide="refresh-cw"></i> Scan Again
+            </button>
+          </div>
+        </div>
+      `;
+      elements.devicesGrid.innerHTML = emptyHtml;
+      const fullGrid = document.getElementById('full-devices-grid');
+      if (fullGrid) fullGrid.innerHTML = emptyHtml;
+
+      document.getElementById('btn-empty-qr')?.addEventListener('click', openQrModal);
+      document.getElementById('btn-empty-refresh-scan')?.addEventListener('click', () => renderDevices());
+      UI.refreshIcons();
+      return;
+    }
+
     let html = '';
     peers.forEach(peer => {
       html += `
@@ -243,12 +344,12 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <h4 class="device-name">${peer.name}</h4>
           <div class="device-meta">
-            <span>${peer.os}</span>
+            <span>${peer.os || 'Campus Peer'}</span>
             <span>•</span>
             <span class="mono">${peer.ip}</span>
           </div>
           <div class="device-card-footer">
-            <span class="device-ip mono">Signal: ${peer.signal}%</span>
+            <span class="device-ip mono">Signal: ${peer.signal || 95}%</span>
             <button class="btn btn-primary btn-sm btn-quick-send-peer" data-peer-id="${peer.id}">
               <i data-lucide="send"></i> Send
             </button>
@@ -294,9 +395,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function addSampleFiles(showToastNotice = true) {
     const mockFiles = [
-      { name: 'Operating_Systems_Lecture_Notes.pdf', size: 14200000, type: 'application/pdf' },
-      { name: 'Hackathon_Project_Code.zip', size: 28500000, type: 'application/zip' },
-      { name: 'Campus_Fest_Poster_Design.png', size: 6800000, type: 'image/png' }
+      new File(["Sample Campus Notes: Module 3"], "Operating_Systems_Lecture_Notes.txt", { type: "text/plain" }),
+      new File(["Campus Code Zip Archive Payload"], "Hackathon_Project_Code.zip", { type: "application/zip" })
     ];
 
     mockFiles.forEach(mf => {
@@ -306,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderStagedFiles();
     if (showToastNotice) {
-      UI.showToast('Added realistic sample campus files for testing', 'info');
+      UI.showToast('Added sample files for testing', 'info');
     }
   }
 
@@ -371,7 +471,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!elements.peerPickerGrid) return;
     const peers = window.transferService.peers;
 
-    if (!state.selectedPeerId && peers.length > 0) {
+    if (peers.length === 0) {
+      elements.peerPickerGrid.innerHTML = `
+        <div style="grid-column: 1 / -1; padding: 1.5rem; background: var(--bg-card-glass); border: 1px dashed var(--border-subtle); border-radius: var(--radius-md); text-align: center; color: var(--text-secondary);">
+          <div style="font-size: 1.5rem; margin-bottom: 0.35rem;">📡</div>
+          <div style="font-weight: 700; color: var(--text-primary);">No other campus devices online yet</div>
+          <div style="font-size: 0.82rem; margin: 0.25rem 0 0.75rem;">Open ShareBox on another phone or PC connected to this Wi-Fi.</div>
+          <button class="btn btn-secondary btn-sm" id="picker-open-qr-btn">
+            <i data-lucide="qr-code"></i> Show QR to Connect
+          </button>
+        </div>
+      `;
+      document.getElementById('picker-open-qr-btn')?.addEventListener('click', openQrModal);
+      UI.refreshIcons();
+      return;
+    }
+
+    if (!state.selectedPeerId || !peers.some(p => p.id === state.selectedPeerId)) {
       state.selectedPeerId = peers[0].id;
     }
 
@@ -400,25 +516,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Transfer Execution Flow ---
-  function initiateTransfer() {
+  async function initiateTransfer() {
     if (state.stagedFiles.length === 0) {
       UI.showToast('Please add at least one file to send.', 'warning');
       return;
     }
 
     if (!state.selectedPeerId) {
-      UI.showToast('Please select a destination device.', 'warning');
+      UI.showToast('Please select a destination device from Nearby Devices.', 'warning');
       return;
     }
 
     try {
-      const transfer = window.transferService.startTransfer({
+      const transfer = await window.transferService.startTransfer({
         targetPeerId: state.selectedPeerId,
         files: [...state.stagedFiles]
       });
 
-      // Show transfer progress UI
       showTransferProgressView(transfer);
+      UI.showToast(`Transfer request sent to ${transfer.targetPeer.name}. Waiting for approval...`, 'info');
     } catch (err) {
       UI.showToast(err.message, 'error');
     }
@@ -429,15 +545,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     elements.transferProgressView.style.display = 'block';
     elements.transferSuccessCard.style.display = 'none';
-    elements.txTargetLabel.innerHTML = `<i data-lucide="wifi"></i> Sending to <strong>${transfer.targetPeer.name}</strong> (${transfer.targetPeer.ip})`;
-    elements.txFileTitle.textContent = transfer.files[0]?.name || 'Files';
+    const peerName = transfer.targetPeer?.name || 'Peer Device';
+    const peerIp = transfer.targetPeer?.ip || '127.0.0.1';
+    elements.txTargetLabel.innerHTML = `<i data-lucide="wifi"></i> ${transfer.direction === 'sent' ? 'Sending to' : 'Receiving from'} <strong>${peerName}</strong> (${peerIp})`;
+    elements.txFileTitle.textContent = transfer.files?.[0]?.name || 'Files';
     elements.txProgressBar.style.width = '0%';
     elements.txProgressPercent.textContent = '0%';
     elements.txTransferredBytes.textContent = `0 B / ${UI.formatBytes(transfer.totalBytes)}`;
     elements.txSpeed.textContent = 'Estimating...';
-    elements.txRemainingTime.textContent = 'Calculating...';
+    elements.txRemainingTime.textContent = 'Preparing...';
 
-    // Scroll to progress card
     elements.transferProgressView.scrollIntoView({ behavior: 'smooth', block: 'center' });
     UI.refreshIcons();
   }
@@ -510,7 +627,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function handleSaveSettings(e) {
     e.preventDefault();
     const updated = {
-      deviceName: elements.settingDeviceName.value.trim() || "Umesh's Laptop",
+      deviceName: elements.settingDeviceName.value.trim() || "My Device",
       deviceType: elements.settingDeviceType.value,
       networkVisibility: elements.settingVisibility.checked,
       autoAccept: elements.settingAutoAccept.checked,
@@ -525,24 +642,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- QR Connection Modal ---
   function openQrModal() {
+    const network = window.transferService.networkInfo || {};
     const device = window.transferService.getLocalDeviceInfo();
-    const localUrl = `http://${device.ip}:${device.port}`;
-    UI.drawQRCode('qr-canvas', localUrl);
-    if (elements.qrLocalIpText) elements.qrLocalIpText.textContent = localUrl;
+    const localIp = network.local_ip || device.ip || '127.0.0.1';
+    const port = network.port || device.port || 8000;
+    const networkUrl = network.network_url || `http://${localIp}:${port}`;
+
+    UI.drawQRCode('qr-canvas', networkUrl);
+    if (elements.qrLocalIpText) elements.qrLocalIpText.textContent = networkUrl;
+    updatePhonePairingStatus();
     UI.openModal('qr-modal');
   }
 
-  // --- Incoming Transfer Modal Flow ---
-  function triggerSimulatedIncomingTransfer() {
-    const req = window.transferService.simulateIncomingTransfer();
-    state.incomingRequest = req;
-
-    if (elements.incomingSenderName) elements.incomingSenderName.textContent = req.senderPeer.name;
-    if (elements.incomingSenderIp) elements.incomingSenderIp.textContent = req.senderPeer.ip;
-    if (elements.incomingFilesCount) elements.incomingFilesCount.textContent = `${req.files.length} files (${req.files.map(f => f.name).join(', ')})`;
-    if (elements.incomingTotalSize) elements.incomingTotalSize.textContent = UI.formatBytes(req.totalSize);
-
-    UI.openModal('incoming-modal');
+  // --- Copy Connection URL helper ---
+  function copyConnectionUrl() {
+    const network = window.transferService.networkInfo || {};
+    const device = window.transferService.getLocalDeviceInfo();
+    const localIp = network.local_ip || device.ip || '127.0.0.1';
+    const port = network.port || device.port || 8000;
+    const addr = network.network_url || `http://${localIp}:${port}`;
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(() => {
+        UI.showToast('Connection URL copied to clipboard!', 'success');
+      }).catch(() => {
+        prompt('Copy this connection URL:', addr);
+      });
+    } else {
+      prompt('Copy this connection URL:', addr);
+    }
   }
 
   // --- Event Listeners Setup ---
@@ -573,27 +701,19 @@ document.addEventListener('DOMContentLoaded', () => {
     elements.qaReceiveCard?.addEventListener('click', () => switchTab('receive'));
     elements.qaConnectCard?.addEventListener('click', openQrModal);
 
-    // Refresh devices & empty state toggle
+    // Refresh devices
     const handleRefresh = async (btn) => {
       if (btn) btn.classList.add('loading');
       UI.showToast('Scanning local Wi-Fi subnet for peers...', 'info');
       state.isDevicesEmptyStateDemo = false;
       await renderDevices();
+      renderPeerPicker();
       if (btn) btn.classList.remove('loading');
-      UI.showToast('Local peer discovery complete. 4 devices found.', 'success');
-    };
-
-    const handleToggleEmpty = () => {
-      state.isDevicesEmptyStateDemo = !state.isDevicesEmptyStateDemo;
-      renderDevices();
-      UI.showToast(state.isDevicesEmptyStateDemo ? 'Showing No Devices empty state' : 'Showing Online Devices', 'info');
+      UI.showToast('Peer scan complete.', 'success');
     };
 
     elements.refreshDevicesBtn?.addEventListener('click', (e) => handleRefresh(e.currentTarget));
-    elements.toggleEmptyDevicesBtn?.addEventListener('click', handleToggleEmpty);
-
     document.getElementById('full-refresh-devices-btn')?.addEventListener('click', (e) => handleRefresh(e.currentTarget));
-    document.getElementById('full-toggle-empty-devices-btn')?.addEventListener('click', handleToggleEmpty);
 
     // Dropzone Drag-and-Drop & Browse
     if (elements.dropzone) {
@@ -663,19 +783,16 @@ document.addEventListener('DOMContentLoaded', () => {
       switchTab('history');
     });
 
-    // Receiver Screen Simulation
-    elements.simulateIncomingBtn?.addEventListener('click', triggerSimulatedIncomingTransfer);
-
-    // Incoming Request Modal
+    // Incoming Request Modal Actions
     elements.incomingAcceptBtn?.addEventListener('click', () => {
       UI.closeModal('incoming-modal');
       if (state.incomingRequest) {
         window.transferService.acceptIncomingTransfer(state.incomingRequest);
         showTransferProgressView({
           ...window.transferService.activeTransfer,
-          targetPeer: state.incomingRequest.senderPeer
+          targetPeer: state.incomingRequest.senderPeer || state.incomingRequest.sender
         });
-        UI.showToast(`Accepted transfer from ${state.incomingRequest.senderPeer.name}`, 'success');
+        UI.showToast(`Accepted transfer. Receiving file...`, 'success');
       }
     });
 
@@ -687,17 +804,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // QR Modal Controls
+    // QR Modal Controls & Diagnostics Copy Buttons
     elements.qrConnectBtn?.addEventListener('click', openQrModal);
+    document.getElementById('receive-show-qr-btn')?.addEventListener('click', openQrModal);
     elements.qrCloseBtn?.addEventListener('click', () => UI.closeModal('qr-modal'));
-    elements.copyQrAddressBtn?.addEventListener('click', () => {
-      const device = window.transferService.getLocalDeviceInfo();
-      const addr = `http://${device.ip}:${device.port}`;
-      navigator.clipboard?.writeText(addr).then(() => {
-        UI.showToast('Local address copied to clipboard!', 'success');
-      }).catch(() => {
-        UI.showToast(`Address: ${addr}`, 'info');
-      });
+    elements.copyQrAddressBtn?.addEventListener('click', copyConnectionUrl);
+    document.getElementById('diag-copy-url-btn')?.addEventListener('click', copyConnectionUrl);
+    document.getElementById('test-qr-link-btn')?.addEventListener('click', () => {
+      const network = window.transferService.networkInfo || {};
+      const url = network.network_url || `http://localhost:8000`;
+      window.open(url, '_blank');
     });
 
     // History Filters & Search
@@ -727,7 +843,39 @@ document.addEventListener('DOMContentLoaded', () => {
     // Settings Form
     elements.settingsForm?.addEventListener('submit', handleSaveSettings);
 
-    // --- Transfer Service Event Bindings ---
+    // ==========================================
+    // Real-Time Transfer Service Event Bindings
+    // ==========================================
+
+    window.transferService.on('incomingTransferRequested', (req) => {
+      state.incomingRequest = req;
+      const sender = req.senderPeer || req.sender || { name: 'Campus Peer', ip: '127.0.0.1' };
+      if (elements.incomingSenderName) elements.incomingSenderName.textContent = sender.name;
+      if (elements.incomingSenderIp) elements.incomingSenderIp.textContent = sender.ip;
+      
+      const filesList = req.files || [];
+      const fileNames = filesList.map(f => f.name).join(', ');
+      if (elements.incomingFilesCount) elements.incomingFilesCount.textContent = `${filesList.length} file${filesList.length > 1 ? 's' : ''} (${fileNames || 'File'})`;
+      if (elements.incomingTotalSize) elements.incomingTotalSize.textContent = UI.formatBytes(req.totalSize || req.total_size);
+
+      UI.openModal('incoming-modal');
+      UI.showToast(`Incoming transfer from ${sender.name}`, 'info');
+    });
+
+    window.transferService.on('peerListUpdated', (peers) => {
+      renderDevices();
+      renderPeerPicker();
+      renderStats();
+    });
+
+    window.transferService.on('networkInfoUpdated', (net) => {
+      renderHeaderInfo();
+    });
+
+    window.transferService.on('localDeviceUpdated', () => {
+      renderHeaderInfo();
+    });
+
     window.transferService.on('transferProgress', (tx) => {
       if (!elements.transferProgressView) return;
       elements.txProgressBar.style.width = `${tx.progressPercent}%`;
@@ -745,12 +893,21 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.transferProgressView.style.display = 'block';
       elements.transferSuccessCard.style.display = 'block';
       elements.txSuccessTarget.textContent = `${tx.targetPeer?.name || 'Device'} (${tx.targetPeer?.ip || '192.168.1.x'})`;
-      elements.txSuccessSize.textContent = `${UI.formatBytes(tx.totalBytes)} transferred successfully at ${tx.speedMBps} MB/s in ${tx.durationSeconds}s`;
+      elements.txSuccessSize.textContent = `${UI.formatBytes(tx.totalBytes)} transferred successfully in ${tx.durationSeconds}s`;
 
       renderStats();
       renderHistory();
       UI.showToast('Transfer completed successfully!', 'success');
       UI.refreshIcons();
+    });
+
+    window.transferService.on('transferFailed', (tx) => {
+      UI.showToast(tx.reason || 'Transfer failed.', 'error');
+    });
+
+    window.transferService.on('transferCancelled', () => {
+      if (elements.transferProgressView) elements.transferProgressView.style.display = 'none';
+      UI.showToast('Transfer cancelled.', 'warning');
     });
 
     window.transferService.on('transferPaused', () => {
